@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Shopping Cart - Ecommerce Store</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <header>
+        <nav class="navbar">
+            <div class="nav-container">
+                <div class="logo">
+                    <a href="index.html">🛍️ ShopHub</a>
+                </div>
+                <ul class="nav-menu">
+                    <li><a href="index.html">Home</a></li>
+                    <li><a href="products.html">Products</a></li>
+                    <li><a href="cart.html" class="active">Cart (<span id="cart-count">0</span>)</a></li>
+                    <li><a href="admin.html">Admin</a></li>
+                </ul>
+                <div class="hamburger">
+                    <span></span>
+                    <span></span>
+                    <span></span>
+                </div>
+            </div>
+        </nav>
+    </header>
+
+    <main>
+        <section class="cart-section">
+            <div class="container">
+                <h1>Shopping Cart</h1>
+                <div id="cart-content">
+                    <p>Loading cart...</p>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <footer>
+        <div class="container">
+            <p>&copy; 2024 ShopHub. All rights reserved.</p>
+        </div>
+    </footer>
+
+    <script src="script.js"></script>
+    <script>
+        async function loadCart() {
+            try {
+                const response = await fetch('/api/cart');
+                const cart = await response.json();
+
+                if (cart.items.length === 0) {
+                    document.getElementById('cart-content').innerHTML = `
+                        <div class="empty-cart">
+                            <p>Your cart is empty.</p>
+                            <a href="products.html" class="btn btn-primary">Continue Shopping</a>
+                        </div>
+                    `;
+                    return;
+                }
+
+                document.getElementById('cart-content').innerHTML = `
+                    <div class="cart-items">
+                        ${cart.items.map(item => `
+                            <div class="cart-item">
+                                <img src="${item.image}" alt="${item.name}" onerror="this.src='https://via.placeholder.com/150'">
+                                <div class="cart-item-info">
+                                    <h3>${item.name}</h3>
+                                    <p class="price">$${item.price.toFixed(2)}</p>
+                                    <p>Quantity: ${item.quantity}</p>
+                                </div>
+                                <div class="cart-item-total">
+                                    <p>$${(item.price * item.quantity).toFixed(2)}</p>
+                                    <button onclick="removeFromCart(${item.productId})" class="btn btn-danger">Remove</button>
+                                </div>
+                            </div>
+                        `).join('')}
+                    </div>
+                    <div class="cart-summary">
+                        <div class="cart-total">
+                            <h2>Total: $${cart.total.toFixed(2)}</h2>
+                            <button onclick="checkout()" class="btn btn-primary btn-large">Checkout</button>
+                        </div>
+                    </div>
+                `;
+            } catch (error) {
+                console.error('Error loading cart:', error);
+            }
+        }
+
+        async function removeFromCart(productId) {
+            try {
+                await fetch(`/api/cart/${productId}`, { method: 'DELETE' });
+                loadCart();
+                updateCartCount();
+            } catch (error) {
+                console.error('Error removing from cart:', error);
+            }
+        }
+
+        function checkout() {
+            alert('Thank you for your order! This is a demo store.');
+            // In a real application, you would process the payment here
+        }
+
+        loadCart();
+        updateCartCount();
+    </script>
+</body>
+</html>

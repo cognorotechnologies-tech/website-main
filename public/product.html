@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Product Details - Ecommerce Store</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <header>
+        <nav class="navbar">
+            <div class="nav-container">
+                <div class="logo">
+                    <a href="index.html">🛍️ ShopHub</a>
+                </div>
+                <ul class="nav-menu">
+                    <li><a href="index.html">Home</a></li>
+                    <li><a href="products.html">Products</a></li>
+                    <li><a href="cart.html">Cart (<span id="cart-count">0</span>)</a></li>
+                    <li><a href="admin.html">Admin</a></li>
+                </ul>
+                <div class="hamburger">
+                    <span></span>
+                    <span></span>
+                    <span></span>
+                </div>
+            </div>
+        </nav>
+    </header>
+
+    <main>
+        <section class="product-detail">
+            <div class="container">
+                <div id="product-detail-content">
+                    <p>Loading product...</p>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <footer>
+        <div class="container">
+            <p>&copy; 2024 ShopHub. All rights reserved.</p>
+        </div>
+    </footer>
+
+    <script src="script.js"></script>
+    <script>
+        async function loadProduct() {
+            const urlParams = new URLSearchParams(window.location.search);
+            const productId = urlParams.get('id');
+
+            if (!productId) {
+                document.getElementById('product-detail-content').innerHTML = '<p>Product not found.</p>';
+                return;
+            }
+
+            try {
+                const response = await fetch(`/api/products/${productId}`);
+                if (!response.ok) {
+                    throw new Error('Product not found');
+                }
+                const product = await response.json();
+
+                document.getElementById('product-detail-content').innerHTML = `
+                    <div class="product-detail-grid">
+                        <div class="product-image">
+                            <img src="${product.image}" alt="${product.name}" onerror="this.src='https://via.placeholder.com/500'">
+                        </div>
+                        <div class="product-details">
+                            <h1>${product.name}</h1>
+                            <p class="category">${product.category}</p>
+                            <p class="price">$${product.price.toFixed(2)}</p>
+                            <p class="description">${product.description}</p>
+                            <p class="stock">Stock: ${product.stock} available</p>
+                            <div class="quantity-selector">
+                                <label for="quantity">Quantity:</label>
+                                <input type="number" id="quantity" min="1" max="${product.stock}" value="1">
+                            </div>
+                            <button onclick="addToCartFromDetail(${product.id})" class="btn btn-primary btn-large">Add to Cart</button>
+                            <a href="products.html" class="btn btn-secondary">Back to Products</a>
+                        </div>
+                    </div>
+                `;
+
+                document.title = `${product.name} - Ecommerce Store`;
+            } catch (error) {
+                document.getElementById('product-detail-content').innerHTML = '<p>Product not found.</p>';
+            }
+        }
+
+        function addToCartFromDetail(productId) {
+            const quantity = parseInt(document.getElementById('quantity').value) || 1;
+            addToCart(productId, quantity);
+        }
+
+        loadProduct();
+        updateCartCount();
+    </script>
+</body>
+</html>

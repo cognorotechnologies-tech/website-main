@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Panel - Ecommerce Store</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <header>
+        <nav class="navbar">
+            <div class="nav-container">
+                <div class="logo">
+                    <a href="index.html">🛍️ ShopHub</a>
+                </div>
+                <ul class="nav-menu">
+                    <li><a href="index.html">Home</a></li>
+                    <li><a href="products.html">Products</a></li>
+                    <li><a href="cart.html">Cart (<span id="cart-count">0</span>)</a></li>
+                    <li><a href="admin.html" class="active">Admin</a></li>
+                </ul>
+                <div class="hamburger">
+                    <span></span>
+                    <span></span>
+                    <span></span>
+                </div>
+            </div>
+        </nav>
+    </header>
+
+    <main>
+        <section class="admin-section">
+            <div class="container">
+                <div id="login-section">
+                    <div class="admin-login">
+                        <h1>Admin Login</h1>
+                        <form id="login-form">
+                            <input type="text" id="username" placeholder="Username" required>
+                            <input type="password" id="password" placeholder="Password" required>
+                            <button type="submit" class="btn btn-primary">Login</button>
+                        </form>
+                        <p class="login-info">Default credentials: username: admin, password: admin123</p>
+                    </div>
+                </div>
+
+                <div id="admin-panel" style="display: none;">
+                    <h1>Admin Panel</h1>
+                    <div class="admin-header">
+                        <button onclick="showAddProductForm()" class="btn btn-primary">Add New Product</button>
+                        <button onclick="logout()" class="btn btn-secondary">Logout</button>
+                    </div>
+
+                    <div id="product-form" style="display: none;">
+                        <h2 id="form-title">Add Product</h2>
+                        <form id="product-form-element">
+                            <input type="hidden" id="product-id">
+                            <input type="text" id="product-name" placeholder="Product Name" required>
+                            <textarea id="product-description" placeholder="Description" required></textarea>
+                            <input type="number" id="product-price" placeholder="Price" step="0.01" required>
+                            <input type="url" id="product-image" placeholder="Image URL" required>
+                            <input type="text" id="product-category" placeholder="Category" required>
+                            <input type="number" id="product-stock" placeholder="Stock" required>
+                            <button type="submit" class="btn btn-primary">Save Product</button>
+                            <button type="button" onclick="cancelForm()" class="btn btn-secondary">Cancel</button>
+                        </form>
+                    </div>
+
+                    <div class="admin-products">
+                        <h2>Products</h2>
+                        <div id="admin-products-list">
+                            <!-- Products will be loaded here -->
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <footer>
+        <div class="container">
+            <p>&copy; 2024 ShopHub. All rights reserved.</p>
+        </div>
+    </footer>
+
+    <script src="script.js"></script>
+    <script>
+        let adminToken = localStorage.getItem('adminToken');
+        let editingProductId = null;
+
+        // Check if already logged in
+        if (adminToken) {
+            showAdminPanel();
+        }
+
+        // Login form
+        document.getElementById('login-form').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const username = document.getElementById('username').value;
+            const password = document.getElementById('password').value;
+
+            try {
+                const response = await fetch('/api/admin/login', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ username, password })
+                });
+
+                const data = await response.json();
+                if (response.ok) {
+                    adminToken = data.token;
+                    localStorage.setItem('adminToken', adminToken);
+                    showAdminPanel();
+                } else {
+                    alert('Invalid credentials');
+                }
+            } catch (error) {
+                alert('Login failed');
+            }
+        });
+
+        function showAdminPanel() {
+            document.getElementById('login-section').style.display = 'none';
+            document.getElementById('admin-panel').style.display = 'block';
+            loadAdminProducts();
+        }
+
+        function logout() {
+            adminToken = null;
+            localStorage.removeItem('adminToken');
+            document.getElementById('login-section').style.display = 'block';
+            document.getElementById('admin-panel').style.display = 'none';
+            document.getElementById('login-form').reset();
+        }
+
+        async function loadAdminProducts() {
+            try {
+                const response = await fetch('/api/products');
+                const products = await response.json();
+
+                const list = document.getElementById('admin-products-list');
+                if (products.length === 0) {
+                    list.innerHTML = '<p>No products found.</p>';
+                    return;
+                }
+
+                list.innerHTML = products.map(product => `
+                    <div class="admin-product-card">
+                        <img src="${product.image}" alt="${product.name}" onerror="this.src='https://via.placeholder.com/150'">
+                        <div class="admin-product-info">
+                            <h3>${product.name}</h3>
+                            <p>${product.description}</p>
+                            <p>Price: $${product.price.toFixed(2)} | Stock: ${product.stock}</p>
+                            <p>Category: ${product.category}</p>
+                        </div>
+                        <div class="admin-product-actions">
+                            <button onclick="editProduct(${product.id})" class="btn btn-secondary">Edit</button>
+                            <button onclick="deleteProduct(${product.id})" class="btn btn-danger">Delete</button>
+                        </div>
+                    </div>
+                `).join('');
+            } catch (error) {
+                console.error('Error loading products:', error);
+            }
+        }
+
+        function showAddProductForm() {
+            editingProductId = null;
+            document.getElementById('form-title').textContent = 'Add Product';
+            document.getElementById('product-form-element').reset();
+            document.getElementById('product-id').value = '';
+            document.getElementById('product-form').style.display = 'block';
+        }
+
+        function cancelForm() {
+            document.getElementById('product-form').style.display = 'none';
+            editingProductId = null;
+        }
+
+        document.getElementById('product-form-element').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            
+            const productData = {
+                name: document.getElementById('product-name').value,
+                description: document.getElementById('product-description').value,
+                price: document.getElementById('product-price').value,
+                image: document.getElementById('product-image').value,
+                category: document.getElementById('product-category').value,
+                stock: document.getElementById('product-stock').value
+            };
+
+            try {
+                let response;
+                if (editingProductId) {
+                    response = await fetch(`/api/admin/products/${editingProductId}`, {
+                        method: 'PUT',
+                        headers: {
+                            'Content-Type': 'application/json',
+                            'Authorization': `Bearer ${adminToken}`
+                        },
+                        body: JSON.stringify(productData)
+                    });
+                } else {
+                    response = await fetch('/api/admin/products', {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json',
+                            'Authorization': `Bearer ${adminToken}`
+                        },
+                        body: JSON.stringify(productData)
+                    });
+                }
+
+                if (response.ok) {
+                    cancelForm();
+                    loadAdminProducts();
+                } else {
+                    alert('Failed to save product');
+                }
+            } catch (error) {
+                alert('Error saving product');
+            }
+        });
+
+        async function editProduct(id) {
+            try {
+                const response = await fetch(`/api/products/${id}`);
+                const product = await response.json();
+
+                editingProductId = id;
+                document.getElementById('form-title').textContent = 'Edit Product';
+                document.getElementById('product-id').value = id;
+                document.getElementById('product-name').value = product.name;
+                document.getElementById('product-description').value = product.description;
+                document.getElementById('product-price').value = product.price;
+                document.getElementById('product-image').value = product.image;
+                document.getElementById('product-category').value = product.category;
+                document.getElementById('product-stock').value = product.stock;
+                document.getElementById('product-form').style.display = 'block';
+            } catch (error) {
+                alert('Error loading product');
+            }
+        }
+
+        async function deleteProduct(id) {
+            if (!confirm('Are you sure you want to delete this product?')) {
+                return;
+            }
+
+            try {
+                const response = await fetch(`/api/admin/products/${id}`, {
+                    method: 'DELETE',
+                    headers: {
+                        'Authorization': `Bearer ${adminToken}`
+                    }
+                });
+
+                if (response.ok) {
+                    loadAdminProducts();
+                } else {
+                    alert('Failed to delete product');
+                }
+            } catch (error) {
+                alert('Error deleting product');
+            }
+        }
+
+        updateCartCount();
+    </script>
+</body>
+</html>

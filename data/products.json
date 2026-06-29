@@ -1,0 +1,47 @@
+[
+  {
+    "id": 1,
+    "name": "Wireless Headphones",
+    "description": "High-quality wireless headphones with noise cancellation",
+    "price": 99.99,
+    "image": "https://images.unsplash.com/photo-1505740420928-5e560c06d30e?w=500",
+    "category": "Electronics",
+    "stock": 50
+  },
+  {
+    "id": 2,
+    "name": "Smart Watch",
+    "description": "Feature-rich smartwatch with fitness tracking",
+    "price": 199.99,
+    "image": "https://images.unsplash.com/photo-1523275335684-37898b6baf30?w=500",
+    "category": "Electronics",
+    "stock": 30
+  },
+  {
+    "id": 3,
+    "name": "Laptop Backpack",
+    "description": "Durable laptop backpack with multiple compartments",
+    "price": 49.99,
+    "image": "https://images.unsplash.com/photo-1553062407-98eeb64c6a62?w=500",
+    "category": "Accessories",
+    "stock": 75
+  },
+  {
+    "id": 4,
+    "name": "Running Shoes",
+    "description": "Comfortable running shoes with cushioned sole",
+    "price": 79.99,
+    "image": "https://images.unsplash.com/photo-1542291026-7eec264c27ff?w=500",
+    "category": "Footwear",
+    "stock": 60
+  },
+  {
+    "id": 5,
+    "name": "mn",
+    "description": "nm",
+    "price": 87,
+    "image": "https:hjhg.jhg",
+    "category": "jh",
+    "stock": 876
+  }
+]
